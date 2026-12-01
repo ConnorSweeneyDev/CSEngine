@@ -13,7 +13,6 @@
 #include <vector>
 
 #include "SDL3/SDL_events.h"
-#include "glm/geometric.hpp"
 
 #include "camera.hpp"
 #include "collision.hpp"
@@ -315,15 +314,14 @@ namespace cse::help::scene
     for (object_graphics_order.reserve(objects.size()); const auto &object : objects)
       object_graphics_order.emplace_back(object.get());
     auto camera_translation = camera->active.translation.interpolated(camera->previous.translation, alpha);
-    auto camera_forward = glm::normalize(camera->active.forward.interpolated(camera->previous.forward, alpha));
     std::ranges::sort(object_graphics_order,
-                      [alpha, &camera_translation, &camera_forward](const auto &left, const auto &right)
+                      [alpha, &camera_translation](const auto &left, const auto &right)
                       {
                         const auto layer_depth = [&](const auto *object)
                         {
                           const auto position =
                             object->active.translation.interpolated(object->previous.translation, alpha);
-                          return (std::floor(position.z + 0.5) - camera_translation.z) * camera_forward.z;
+                          return std::abs(std::floor(position.z + 0.5) - camera_translation.z);
                         };
                         const double left_depth = layer_depth(left);
                         const double right_depth = layer_depth(right);
